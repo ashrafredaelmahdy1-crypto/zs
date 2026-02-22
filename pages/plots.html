@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة القطع - مزرعة الأمل</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --accent: #00BCD4;
+            --danger: #F44336;
+            --warning: #FFC107;
+            --dark: #2C3E50;
+            --light: #F8FAF7;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #00A1B8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--primary);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .form-container.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .plots-table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .plots-table thead {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .plots-table th {
+            padding: 15px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .plots-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .plots-table tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 3px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background-color: var(--warning);
+            color: black;
+        }
+
+        .btn-edit:hover {
+            background-color: #FFB300;
+        }
+
+        .btn-delete {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #E53935;
+        }
+
+        .plots-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .plot-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--primary);
+        }
+
+        .plot-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .plot-card-info {
+            font-size: 14px;
+            color: #666;
+            margin: 8px 0;
+        }
+
+        .plot-card-info strong {
+            color: var(--dark);
+        }
+
+        .plot-card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .plot-card-actions .action-btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .plots-table {
+                font-size: 12px;
+            }
+
+            .plots-table th,
+            .plots-table td {
+                padding: 8px 10px;
+            }
+
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- رأس الصفحة -->
+    <div class="header">
+        <div>
+            <h1>🌾 إدارة القطع الزراعية</h1>
+            <p style="color: #666; margin-top: 5px;">إدارة قطعك الزراعية وتتبع الري والإحصائيات</p>
+        </div>
+        <div class="header-actions">
+            <button id="addPlotBtn" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إضافة قطعة جديدة
+            </button>
+            <button onclick="location.href='javascript:window.history.back()'" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> العودة
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- الإحصائيات -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>📊 عدد القطع</h3>
+                <div class="value" id="plotsCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📏 المساحة الإجمالية</h3>
+                <div class="value" id="totalArea">0 متر²</div>
+            </div>
+            <div class="stat-card">
+                <h3>🌱 المحاصيل</h3>
+                <div id="cropsStats" style="font-size: 14px; color: #666;"></div>
+            </div>
+        </div>
+
+        <!-- نموذج إضافة قطعة جديدة -->
+        <div id="addPlotFormContainer" class="form-container">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">إضافة قطعة جديدة</h2>
+            <form id="addPlotForm">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="plotName">اسم القطعة *</label>
+                        <input type="text" id="plotName" required placeholder="مثال: القطعة الشمالية">
+                    </div>
+                    <div class="form-group">
+                        <label for="plotCrop">المحصول *</label>
+                        <select id="plotCrop" required>
+                            <option value="">-- اختر المحصول --</option>
+                            <option value="قمح">قمح</option>
+                            <option value="ذرة">ذرة</option>
+                            <option value="شعير">شعير</option>
+                            <option value="أرز">أرز</option>
+                            <option value="فول">فول</option>
+                            <option value="عدس">عدس</option>
+                            <option value="خضروات">خضروات</option>
+                            <option value="فواكه">فواكه</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="plotArea">المساحة (متر²) *</label>
+                        <input type="number" id="plotArea" required placeholder="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="plotTargetHumidity">الرطوبة المستهدفة (%) *</label>
+                        <input type="number" id="plotTargetHumidity" required placeholder="65" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="plotHarvestDate">موعد الحصاد</label>
+                        <input type="date" id="plotHarvestDate">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" style="background: #999; color: white;" onclick="document.getElementById('addPlotFormContainer').style.display = 'none';">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">💾 حفظ القطعة</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- نموذج تعديل قطعة -->
+        <div id="editPlotFormContainer" class="form-container">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">تعديل القطعة</h2>
+            <form id="editPlotForm">
+                <input type="hidden" id="editPlotId">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="editPlotName">اسم القطعة *</label>
+                        <input type="text" id="editPlotName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPlotCrop">المحصول *</label>
+                        <select id="editPlotCrop" required>
+                            <option value="">-- اختر المحصول --</option>
+                            <option value="قمح">قمح</option>
+                            <option value="ذرة">ذرة</option>
+                            <option value="شعير">شعير</option>
+                            <option value="أرز">أرز</option>
+                            <option value="فول">فول</option>
+                            <option value="عدس">عدس</option>
+                            <option value="خضروات">خضروات</option>
+                            <option value="فواكه">فواكه</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPlotArea">المساحة (متر²) *</label>
+                        <input type="number" id="editPlotArea" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPlotTargetHumidity">الرطوبة المستهدفة (%) *</label>
+                        <input type="number" id="editPlotTargetHumidity" required min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="editPlotHarvestDate">موعد الحصاد</label>
+                        <input type="date" id="editPlotHarvestDate">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" style="background: #999; color: white;" onclick="document.getElementById('editPlotFormContainer').style.display = 'none';">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- البحث عن المحصول -->
+        <div class="search-box">
+            <h3 style="margin-bottom: 10px; color: var(--primary);">🔍 البحث عن قطع بالمحصول</h3>
+            <input type="text" id="cropSearch" placeholder="ابحث عن محصول (قمح، ذرة، إلخ)">
+        </div>
+
+        <!-- جدول القطع -->
+        <div style="overflow-x: auto;">
+            <table class="plots-table">
+                <thead>
+                    <tr>
+                        <th>اسم القطعة</th>
+                        <th>المحصول</th>
+                        <th>المساحة</th>
+                        <th>الرطوبة المستهدفة</th>
+                        <th>موعد الحصاد</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="plotsTableBody">
+                    <tr>
+                        <td colspan="6" class="loading">⏳ جاري تحميل البيانات...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- عرض بطاقات (للشاشات الصغيرة) -->
+        <div id="plotsCardsContainer" style="display: none;" class="plots-cards"></div>
+
+        <!-- رسالة عدم وجود بيانات -->
+        <div id="noDataMessage" style="display: none;" class="no-data">
+            <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 10px;"></i>
+            <p>لا توجد قطع بعد. ابدأ بإضافة قطعة جديدة!</p>
+        </div>
+    </div>
+
+    <!-- مكتبات خارجية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { 
+            initializePlotsUI, 
+            handleAddPlot, 
+            handleSaveEditPlot,
+            listenToPlots 
+        } from '../assets/js/firebase-plots.js';
+        import { listenToAllFertilizerRecords } from '../assets/js/firebase-fertilizers.js';
+        import { checkAuthenticationStatus } from '../assets/js/firebase-auth.js';
+
+        let allFertilizers = {};
+        let unsubscribeFertilizers = null;
+
+        // تهيئة الواجهة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('✓ تم تحميل صفحة إدارة القطع');
+            
+            // التحقق من المصادقة
+            checkAuthenticationStatus();
+
+            // تهيئة الواجهة
+            initializePlotsUI();
+
+            // الاستماع للقطع من Firebase
+            listenToPlots((plots) => {
+                console.log('📡 تحديث القطع في صفحة plots:', plots);
+            });
+
+            // الاستماع للأسمدة من Firebase
+            unsubscribeFertilizers = listenToAllFertilizerRecords((fertilizers) => {
+                allFertilizers = fertilizers || {};
+                console.log('📡 تحديث الأسمدة في صفحة plots:', fertilizers);
+            });
+
+            // ربط نموذج الإضافة
+            const addForm = document.getElementById('addPlotForm');
+            if (addForm) {
+                addForm.addEventListener('submit', handleAddPlot);
+            }
+
+            // ربط نموذج التعديل
+            const editForm = document.getElementById('editPlotForm');
+            if (editForm) {
+                editForm.addEventListener('submit', handleSaveEditPlot);
+            }
+        });
+    </script>
+
+    <!-- سكريبت إضافي للتحكم في الواجهة -->
+    <script>
+        // الدوال المتاحة عالميًا للأزرار
+        window.editPlot = function(plotId) {
+            document.getElementById('editPlotFormContainer').classList.add('show');
+            document.getElementById('editPlotFormContainer').style.display = 'block';
+            // استدعاء الدالة من firebase-plots.js
+            import('../assets/js/firebase-plots.js').then(module => {
+                module.handleEditPlot(plotId);
+            });
+        };
+
+        window.deletePlot = function(plotId) {
+            import('../assets/js/firebase-plots.js').then(module => {
+                module.handleDeletePlot(plotId);
+            });
+        };
+
+        // تحديث الإحصائيات كل 30 ثانية
+        setInterval(() => {
+            import('../assets/js/firebase-plots.js').then(module => {
+                // إعادة تحميل الإحصائيات
+                const refreshBtn = document.createElement('button');
+                refreshBtn.textContent = 'تحديث';
+                // يتم التحديث تلقائياً عند الاستماع
+            });
+        }, 30000);
+    </script>
+</body>
+</html>
